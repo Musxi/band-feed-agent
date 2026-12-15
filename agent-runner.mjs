@@ -27,8 +27,8 @@ import { executeWebRead, executeWebSearch } from "./lib/web-tools.mjs";
 
 const dockerUpgrade = 'export BAND_FEED_AGENT_IMAGE="${BAND_FEED_AGENT_IMAGE:?Set a verified image with tag or digest}" && docker compose pull band-feed-agent && docker compose up -d --no-build --pull never band-feed-agent';
 export const AGENT_VERSION = "1.0.0";
-export const AGENT_BUILD_VERSION = "20261216v1";
-export const AGENT_DISPLAY_VERSION = "1.0.0 (20261216v1)";
+export const AGENT_BUILD_VERSION = "20261216v2";
+export const AGENT_DISPLAY_VERSION = "1.0.0 (20261216v2)";
 
 const LOCAL_FEED_TIMEOUT_MS = 15_000;
 const LOCAL_FEED_MAX_BYTES = 2 * 1024 * 1024;

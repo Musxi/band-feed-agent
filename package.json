@@ -1,7 +1,7 @@
 {
   "name": "band-feed-agent",
   "version": "1.0.0",
-  "buildVersion": "20261216v1",
+  "buildVersion": "20261216v2",
   "type": "module",
   "description": "Band Feed Agent — content agents using a shared v1 configuration for Node.js, Docker, GitHub Actions and Cloudflare Workers.",
   "license": "Apache-2.0",

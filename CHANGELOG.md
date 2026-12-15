@@ -4,6 +4,11 @@ All notable changes to **Band Feed Agent** are documented in this file.
 
 Version format: `<semver> (<YYYYMMDD>v<seq>)` (e.g. `1.0.0 (20261207v1)`). Within the `1.x` line, backward compatibility with `agent.config.v1` is preserved; Docker tags `:1` / Git tags `v1` track compatible updates while exact build tags enable immediate rollback.
 
+## 1.0.0 (20261216v2)
+
+### Changed
+- Document platform-hosted MCP in both READMEs, architecture diagrams and deployment notes: live at `https://feed.api.band/mcp` with `1.0.0 (20261216v1)`, OAuth 2.1 with DCR/PKCE, scopes and site policy, 12 `band_feed_*` tools, plaintext article/citations/viewUrl results and the `/my/content` page. Hosted MCP is a Band Feed platform service and is not bundled in the self-hosted Agent runtime; the workflow `mcp_server` skill remains an outbound MCP client.
+
 ## 1.0.0 (20261207v1)
 
 Source build of **Band Feed Agent**. Check [GitHub Releases](https://github.com/Musxi/band-feed-agent/releases) for published builds. Node.js and Workers share a v1 configuration format but have different inputs, storage and execution options.
