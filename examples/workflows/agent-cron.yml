@@ -1,0 +1,110 @@
+name: Band Feed Agent Scheduled Run
+
+on:
+  schedule:
+    # 首次启用前先在仓库 Variables 设置 BAND_FEED_AGENT_REF，手动试跑。
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 定时和手动运行共用一把锁。不打断正在写入状态的任务。
+concurrency:
+  group: band-feed-agent-cron
+  cancel-in-progress: false
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AGENT_CONFIG_PATH: ${{ vars.AGENT_CONFIG_PATH || '.band-feed-agent/examples/01-passthrough-rss.json' }}
+      BAND_FEED_APP_ID: ${{ vars.BAND_FEED_APP_ID || 'default' }}
+    steps:
+      - name: Require a published runtime ref
+        env:
+          RUNTIME_REF: ${{ vars.BAND_FEED_AGENT_REF }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RUNTIME_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-[0-9]{8}v[1-9][0-9]*$ && ! "$RUNTIME_REF" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "::error::Set BAND_FEED_AGENT_REF to an exact release tag or verified full commit SHA in Musxi/band-feed-agent."
+            exit 1
+          fi
+
+      - name: Checkout your repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout Band Feed Agent runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Musxi/band-feed-agent
+          ref: ${{ vars.BAND_FEED_AGENT_REF }}
+          path: .band-feed-agent
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # 缓存可能被清除，不能代替持久存储。切换订阅或投递目标时，先清空待投递队列，
+      # 再更改 AGENT_STATE_NAMESPACE。配置内容或应用 ID 改变也会自动启用一份新状态。
+      - name: Select state for this app and configuration
+        id: state
+        env:
+          STATE_NAMESPACE: ${{ vars.AGENT_STATE_NAMESPACE || 'default' }}
+        run: |
+          set -euo pipefail
+          test -f "$AGENT_CONFIG_PATH"
+          digest=$(sha256sum < "$AGENT_CONFIG_PATH")
+          echo "prefix=agent-state-${STATE_NAMESPACE}-${BAND_FEED_APP_ID}-${digest%% *}-" >> "$GITHUB_OUTPUT"
+
+      - name: Restore agent state
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/agent-state
+          key: ${{ steps.state.outputs.prefix }}${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.state.outputs.prefix }}
+
+      - name: Run Band Feed Agent once
+        id: cycle
+        env:
+          BAND_FEED_BASE_URL: ${{ vars.BAND_FEED_BASE_URL || 'https://feed.api.band' }}
+          BAND_FEED_API_KEY: ${{ secrets.BAND_FEED_API_KEY }}
+          LOCAL_RSS_URLS: ${{ vars.LOCAL_RSS_URLS || '' }}
+          LOCAL_JSON_FEED_URLS: ${{ vars.LOCAL_JSON_FEED_URLS || '' }}
+          # 地址和模型留空时使用所选提供方默认值；custom 需显式配置两者。
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'openai' }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          OUTPUT_WEBHOOK_URL: ${{ secrets.OUTPUT_WEBHOOK_URL }}
+          STATE_FILE: ${{ runner.temp }}/agent-state/state.json
+          OUTPUT_DIR: ${{ runner.temp }}/agent-output
+        run: |
+          set -euo pipefail
+          if [[ -z "$BAND_FEED_API_KEY$LOCAL_RSS_URLS$LOCAL_JSON_FEED_URLS" ]]; then
+            echo "::error::Configure BAND_FEED_API_KEY, LOCAL_RSS_URLS or LOCAL_JSON_FEED_URLS."
+            exit 1
+          fi
+          node .band-feed-agent/agent-runner.mjs --once
+
+      # 部分失败时也保留已经写入的游标和重试记录，不覆盖 CLI 的失败状态。
+      - name: Save agent state including pending deliveries
+        if: ${{ !cancelled() && (steps.cycle.outcome == 'success' || steps.cycle.outcome == 'failure') }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/agent-state
+          key: ${{ steps.restore.outputs.cache-primary-key }}
+
+      - name: Upload generated output artifact
+        if: ${{ !cancelled() && (steps.cycle.outcome == 'success' || steps.cycle.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-output-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/agent-output/
+          if-no-files-found: ignore

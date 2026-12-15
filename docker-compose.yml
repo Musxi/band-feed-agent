@@ -1,0 +1,100 @@
+services:
+  band-feed-agent:
+    # 默认从当前源码构建；已有发布镜像时，可设置 BAND_FEED_AGENT_IMAGE 为已核验的完整镜像名和标签。
+    image: ${BAND_FEED_AGENT_IMAGE:-}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # 单次：RUN_ONCE=true docker compose run --rm band-feed-agent
+    # 常驻：保持 RUN_ONCE=false，执行 docker compose up -d band-feed-agent。
+    restart: "${AGENT_RESTART_POLICY:-on-failure:3}"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    environment:
+      # 1. 同构配置文件路径（可直接替换为您在 Band Feed 标准化工作台导出的 agent.config.json）
+      AGENT_CONFIG_PATH: /app/agent.config.json
+
+      # 2. 信号输入源：拉取 Band Feed 平台干净信号流（密钥留空则不拉平台信号；默认地址仍用于版本检查）
+      BAND_FEED_BASE_URL: ${BAND_FEED_BASE_URL:-https://feed.api.band}
+      BAND_FEED_API_KEY: ${BAND_FEED_API_KEY:-}
+      BAND_FEED_APP_ID: ${BAND_FEED_APP_ID:-default}
+      SIGNAL_LANG: ${SIGNAL_LANG:-}
+      SIGNAL_LIMIT: ${SIGNAL_LIMIT:-20}
+
+      # 本地拉取；启用外部模型、工具或 Webhook 后，相关内容会发送给这些服务。
+      LOCAL_RSS_URLS: ${LOCAL_RSS_URLS:-}
+      LOCAL_JSON_FEED_URLS: ${LOCAL_JSON_FEED_URLS:-}
+
+      # 3. 模型算力切换：ollama | openai | deepseek | band_feed | custom
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      # 留空时运行器按提供方选择地址与模型，避免切换后仍向 Ollama 发送请求。
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+
+      # 4. 可选网页深读与实时搜索（默认 Bing/Google News RSS + L1 静态深读 + Jina Reader 全部免费免 Key）
+      SEARXNG_BASE_URL: ${SEARXNG_BASE_URL:-}
+      CF_ACCOUNT_ID: ${CF_ACCOUNT_ID:-}
+      CF_BROWSER_API_TOKEN: ${CF_BROWSER_API_TOKEN:-}
+      JINA_API_KEY: ${JINA_API_KEY:-}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+      EXA_API_KEY: ${EXA_API_KEY:-}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+      LOCAL_SKILL_TOKEN: ${LOCAL_SKILL_TOKEN:-}
+      LOCAL_MCP_TOKEN: ${LOCAL_MCP_TOKEN:-}
+
+      # 5. 调度与产出配置
+      POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-300}
+      RUN_ONCE: ${RUN_ONCE:-false}
+      STATE_FILE: /app/data/state.json
+      OUTPUT_DIR: /app/output
+      OUTPUT_WEBHOOK_URL: ${OUTPUT_WEBHOOK_URL:-}
+      ALLOW_PRIVATE_WEBHOOK: ${ALLOW_PRIVATE_WEBHOOK:-false}
+      DRY_RUN: ${DRY_RUN:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - type: bind
+        source: ${AGENT_CONFIG_PATH:-./agent.config.example.json}
+        target: /app/agent.config.json
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./examples:/app/examples:ro
+      # 升级已有部署时设置 AGENT_DATA_VOLUME=./data、AGENT_OUTPUT_VOLUME=./output 复用原目录。
+      - ${AGENT_DATA_VOLUME:-agent-data}:/app/data
+      - ${AGENT_OUTPUT_VOLUME:-agent-output}:/app/output
+
+  # 可选免费本地元搜索伴侣：docker compose --profile search up -d
+  searxng:
+    image: searxng/searxng:latest
+    profiles: ["search"]
+    container_name: band-feed-searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080"
+
+  # 可选本地完整 Playwright MCP Sidecar（绝不污染默认轻量镜像）：docker compose --profile browser up -d
+  playwright-mcp:
+    image: mcr.microsoft.com/playwright/mcp:latest
+    profiles: ["browser"]
+    container_name: band-feed-playwright-mcp
+    restart: unless-stopped
+    command: ["--port", "8931", "--headless", "--no-sandbox"]
+    ports:
+      - "127.0.0.1:8931:8931"
+
+  # 可选：Watchtower 自动更新伴侣（仅监控带 watchtower.enable=true 标签的本容器，每 6 小时检查 :1 浮动镜像更新）
+  # 如需启用，取消以下整段注释后执行 `docker compose up -d`：
+  # watchtower:
+  #   image: containrrr/watchtower:latest
+  #   container_name: band-feed-agent-watchtower
+  #   restart: unless-stopped
+  #   command: --label-enable --cleanup --interval 21600
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  agent-data:
+  agent-output:

@@ -1,0 +1,10 @@
+node_modules/
+data/
+output/
+.env
+.env.*
+!.env.example
+wrangler.jsonc
+agent.config.json
+*.local.*
+.DS_Store

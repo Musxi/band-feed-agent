@@ -1,0 +1,141 @@
+name: CI and Release
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+    tags:
+      - "v*.*.*-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check runtime entrypoints
+        run: |
+          set -euo pipefail
+          for file in agent-runner.mjs worker.mjs lib/web-tools.mjs; do
+            node --check "$file"
+          done
+
+      - name: Run self-contained tests
+        run: npm test
+
+      - name: Bundle and start the Worker in workerd, then replay a failed delivery
+        run: npm run smoke:cf
+
+      - name: Build and start the image, check Compose output and restart
+        run: npm run smoke:docker
+
+  release:
+    needs: ci
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: agent-release
+      queue: max
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Derive lowercase GHCR image name and version tags
+        id: meta
+        run: |
+          set -euo pipefail
+          IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY,,}"
+          EXACT_TAG="${GITHUB_REF_NAME#v}"
+          MAJOR_TAG="${EXACT_TAG%%.*}"
+
+          EXPECTED_TAG="$(node -p "const p = require('./package.json'); p.version + '-' + p.buildVersion")"
+          if [[ ! "$EXACT_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9]{8}v[1-9][0-9]*$ || "$EXACT_TAG" != "$EXPECTED_TAG" ]]; then
+            echo "::error::Release tag must match v${EXPECTED_TAG}"
+            exit 1
+          fi
+
+          echo "image_name=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "exact_tag=${EXACT_TAG}" >> "$GITHUB_OUTPUT"
+          echo "major_tag=${MAJOR_TAG}" >> "$GITHUB_OUTPUT"
+          {
+            echo "tags<<EOF"
+            echo "${IMAGE_NAME}:${EXACT_TAG}"
+            echo "${IMAGE_NAME}:${MAJOR_TAG}"
+            echo "${IMAGE_NAME}:latest"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push multi-arch Docker images
+        id: image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.exact_tag }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Check the exact GHCR tag and both Linux platforms before release
+        env:
+          IMAGE: ${{ steps.meta.outputs.image_name }}
+          EXACT: ${{ steps.meta.outputs.exact_tag }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          docker buildx imagetools inspect "$IMAGE@$DIGEST" --raw > "$RUNNER_TEMP/index.json"
+          docker buildx imagetools inspect "$IMAGE:$EXACT" --raw > "$RUNNER_TEMP/tag.json"
+          cmp "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/tag.json"
+          jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] |
+            (index("amd64") != null and index("arm64") != null)' "$RUNNER_TEMP/index.json"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Band Feed Agent ${{ steps.meta.outputs.exact_tag }}
+          draft: false
+          prerelease: false
+          body: |
+            Source: use the source archives below for Node.js, Workers and the Actions template.
+            Container (linux/amd64, linux/arm64): `${{ steps.meta.outputs.image_name }}@${{ steps.image.outputs.digest }}`
+          generate_release_notes: true

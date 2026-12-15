@@ -1,0 +1,10 @@
+.git/
+data/
+output/
+test/
+examples/
+assets/
+schema/
+*.md
+.github/
+node_modules/

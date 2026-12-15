@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/agent.config.v1.schema.json",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-04T00:00:00.000Z",
+  "platformBaseUrl": "",
+  "agent": {
+    "id": "agt_local_passthrough_rss",
+    "name": "本地 RSS / JSON Feed 零 Token 直出智能体",
+    "description": "零模型调用、零 Token 消耗，直接将 LOCAL_RSS_URLS、LOCAL_JSON_FEED_URLS 或 Band Feed 信号流归一化为标准 JSONL 与下游 Webhook 推送。",
+    "mode": "passthrough",
+    "executionMode": "local",
+    "targetLang": "zh",
+    "status": "active",
+    "promptConfig": {
+      "generationMode": "strict_fact",
+      "outputDensity": "compact",
+      "modelGroup": "text.fast",
+      "skipSameLang": true,
+      "minImpactScore": 0,
+      "filterPrompt": "",
+      "editorialPrompt": "",
+      "imageStylePrompt": "",
+      "autoImage": false,
+      "extractionSchema": []
+    },
+    "skills": [],
+    "workflow": []
+  },
+  "bindings": {
+    "appIds": ["default"]
+  },
+  "runtimeHints": {
+    "recommendedRuntime": "local_docker",
+    "requiredEnvVars": [
+      "LOCAL_RSS_URLS"
+    ],
+    "zeroTokenPassthrough": true
+  }
+}

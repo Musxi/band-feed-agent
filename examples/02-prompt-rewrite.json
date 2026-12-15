@@ -1,0 +1,64 @@
+{
+  "$schema": "../schema/agent.config.v1.schema.json",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-04T00:00:00.000Z",
+  "platformBaseUrl": "https://feed.api.band",
+  "agent": {
+    "id": "agt_prompt_multilingual_brief",
+    "name": "纯提示词多语言快讯翻译与结构化抽取",
+    "description": "通过筛选与编辑提示词完成多语言新闻筛选、中文科技简报改写，并抽取分类、关键实体与情绪倾向字段。",
+    "mode": "prompt",
+    "executionMode": "local",
+    "targetLang": "zh",
+    "status": "active",
+    "promptConfig": {
+      "generationMode": "strict_fact",
+      "outputDensity": "compact",
+      "modelGroup": "text.fast",
+      "skipSameLang": false,
+      "minImpactScore": 45,
+      "filterPrompt": "仅保留具有明确产品发布、技术突破、投融资或行业监管进展的信号；丢弃纯营销通稿或无实质信息更新的条目。",
+      "editorialPrompt": "以客观克制的科技财经编辑口吻撰写中文快讯：标题不超过 32 字，摘要给出核心结论与关键数字，正文保持事实准确并保留原始引文。",
+      "imageStylePrompt": "",
+      "autoImage": false,
+      "extractionSchema": [
+        {
+          "key": "category",
+          "type": "enum",
+          "description": "资讯主分类",
+          "enumValues": ["ai", "cloud", "finance", "security", "policy", "other"]
+        },
+        {
+          "key": "sentiment",
+          "type": "enum",
+          "description": "事件对行业情绪的影响倾向",
+          "enumValues": ["positive", "neutral", "negative"]
+        },
+        {
+          "key": "entities",
+          "type": "string_array",
+          "description": "涉及的核心公司、项目或监管机构名称"
+        },
+        {
+          "key": "isBreaking",
+          "type": "boolean",
+          "description": "是否属于高时效突发进展"
+        }
+      ]
+    },
+    "skills": [],
+    "workflow": []
+  },
+  "bindings": {
+    "appIds": ["default"]
+  },
+  "runtimeHints": {
+    "recommendedRuntime": "local_docker",
+    "requiredEnvVars": [
+      "LLM_PROVIDER",
+      "LLM_API_KEY",
+      "LLM_MODEL"
+    ],
+    "zeroTokenPassthrough": false
+  }
+}

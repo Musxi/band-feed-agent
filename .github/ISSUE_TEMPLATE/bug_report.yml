@@ -1,0 +1,59 @@
+name: Bug Report
+description: Report a bug in Band Feed Agent runtime, container, Workers entry, or docs.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please provide reproducible details below. Do **not** include real API keys, private URLs, or credentials.
+        For security vulnerabilities, use [GitHub Private Vulnerability Reporting](https://github.com/Musxi/band-feed-agent/security/advisories/new) instead.
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime Environment
+      options:
+        - Node.js 22+ (`agent-runner.mjs`)
+        - Docker / Docker Compose
+        - Cloudflare Workers (`worker.mjs`)
+        - GitHub Actions
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Agent Version / Build
+      description: Output from `/healthz`, startup logs, or `package.json`.
+      placeholder: "1.0.0 (20261204v1)"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Agent Execution Mode
+      options:
+        - passthrough
+        - prompt
+        - workflow
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior and expected behavior clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps & Sanitized Config
+      description: Share minimal config (with secrets redacted) or commands to reproduce.
+      render: bash
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs
+      description: Paste sanitized error logs (remove tokens and private hosts).
+      render: text

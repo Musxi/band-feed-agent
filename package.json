@@ -1,0 +1,46 @@
+{
+  "name": "band-feed-agent",
+  "version": "1.0.0",
+  "buildVersion": "20261215v1",
+  "type": "module",
+  "description": "Band Feed Agent — content agents using a shared v1 configuration for Node.js, Docker, GitHub Actions and Cloudflare Workers.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/Musxi/band-feed-agent#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Musxi/band-feed-agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Musxi/band-feed-agent/issues"
+  },
+  "keywords": [
+    "band-feed",
+    "ai-agent",
+    "rss",
+    "json-feed",
+    "mcp",
+    "cloudflare-workers",
+    "workflow"
+  ],
+  "exports": {
+    ".": "./agent-runner.mjs",
+    "./worker": "./worker.mjs",
+    "./web-tools": "./lib/web-tools.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node agent-runner.mjs",
+    "once": "node agent-runner.mjs --once",
+    "dry-run": "node agent-runner.mjs --once --dry-run",
+    "check-update": "node agent-runner.mjs --check-update",
+    "test": "node --test test/*.test.mjs",
+    "wrangler": "npm exec --yes --package=wrangler@4.172.1 -- wrangler",
+    "dev:cf": "npm run wrangler -- dev",
+    "deploy:cf": "npm run wrangler -- deploy",
+    "dry-run:cf": "npm run deploy:cf -- --dry-run --config wrangler.template.jsonc",
+    "smoke:cf": "npm exec --yes --package=miniflare@5.20261207.1 -- node --test test/smoke-worker.mjs",
+    "smoke:docker": "node --test test/smoke-docker.mjs"
+  }
+}

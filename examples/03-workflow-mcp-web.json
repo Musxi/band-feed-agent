@@ -1,0 +1,183 @@
+{
+  "$schema": "../schema/agent.config.v1.schema.json",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-04T00:00:00.000Z",
+  "platformBaseUrl": "https://feed.api.band",
+  "agent": {
+    "id": "agt_workflow_mcp_web",
+    "name": "工作流 + 网页深读 + 本地 MCP 完整编排智能体",
+    "description": "先做影响分与关键词门禁，再按需执行全网搜索佐证、原文网页深读、关键词高亮与本地 MCP 工具增强，最后由大模型汇总事实撰写深度快讯。",
+    "mode": "workflow",
+    "executionMode": "local",
+    "targetLang": "zh",
+    "status": "active",
+    "promptConfig": {
+      "generationMode": "strict_fact",
+      "outputDensity": "full",
+      "modelGroup": "text.smart",
+      "skipSameLang": false,
+      "minImpactScore": 50,
+      "filterPrompt": "保留高价值技术、产业与政策进展；如果存在多源冲突，在正文中明确列出各方口径差异。",
+      "editorialPrompt": "结合 externalEvidence 中的网页正文与佐证检索结果，撰写结构清晰、引文可溯源的中文深度快讯，不编造任何未在输入或证据中出现的数字。",
+      "imageStylePrompt": "",
+      "autoImage": false,
+      "extractionSchema": [
+        {
+          "key": "category",
+          "type": "enum",
+          "description": "主题分类",
+          "enumValues": ["ai", "infra", "security", "macro", "other"]
+        },
+        {
+          "key": "keyMetrics",
+          "type": "string_array",
+          "description": "报道中可验证的关键性能、价格或财务指标"
+        },
+        {
+          "key": "verifiedSourcesCount",
+          "type": "number",
+          "description": "交叉佐证信源数量"
+        }
+      ]
+    },
+    "skills": [
+      {
+        "id": "sk_web_search",
+        "name": "多源新闻搜索佐证",
+        "type": "builtin",
+        "description": "在信号存在争议或高影响时自动检索 Bing/Google News RSS 或 SearXNG/Tavily 补充交叉信源",
+        "enabled": true,
+        "method": "POST",
+        "headers": {},
+        "allowPrivateNetwork": false,
+        "timeoutMs": 10000,
+        "builtinAction": "web_search",
+        "config": {
+          "trigger": "on_conflict",
+          "providers": ["bing_news_rss", "google_news_rss"],
+          "maxResults": 3
+        }
+      },
+      {
+        "id": "sk_web_read",
+        "name": "原文网页深读提取",
+        "type": "builtin",
+        "description": "自动抓取信号原文 URL 并提取干净 Markdown 正文供大模型事实引用",
+        "enabled": true,
+        "method": "POST",
+        "headers": {},
+        "allowPrivateNetwork": false,
+        "timeoutMs": 15000,
+        "builtinAction": "web_read",
+        "config": {
+          "providers": ["static_http", "jina_reader"],
+          "applyToDraftBody": false
+        }
+      },
+      {
+        "id": "sk_highlight",
+        "name": "核心关键词高亮",
+        "type": "builtin",
+        "description": "为摘要和正文中的核心技术关键词添加 Markdown 加粗高亮",
+        "enabled": true,
+        "method": "POST",
+        "headers": {},
+        "allowPrivateNetwork": false,
+        "timeoutMs": 5000,
+        "builtinAction": "keyword_highlight",
+        "config": {
+          "keywords": ["AI", "LLM", "Cloudflare", "MCP", "OpenAI"],
+          "format": "markdown"
+        }
+      },
+      {
+        "id": "sk_local_mcp",
+        "name": "本地 MCP 业务标签工具",
+        "type": "mcp_server",
+        "description": "通过标准 JSON-RPC 2.0 调用本地 MCP Server 补充内部知识库或业务分类（默认停用，部署本地 MCP 后改为 true）",
+        "enabled": false,
+        "endpoint": "http://host.docker.internal:3100/mcp",
+        "method": "POST",
+        "headers": {},
+        "authHeaderName": "Authorization",
+        "authTokenEnvKey": "LOCAL_MCP_TOKEN",
+        "allowPrivateNetwork": true,
+        "timeoutMs": 8000,
+        "mcpToolName": "classify_signal",
+        "config": {}
+      }
+    ],
+    "workflow": [
+      {
+        "id": "step_rule_gate",
+        "name": "影响分与关键词门禁",
+        "type": "rule_filter",
+        "enabled": true,
+        "onError": "fail",
+        "config": {
+          "minImpactScore": 40,
+          "excludeKeywords": ["sponsored", "advertorial", "软文", "广告"]
+        }
+      },
+      {
+        "id": "step_web_search",
+        "name": "争议信号全网搜索佐证",
+        "type": "skill_call",
+        "enabled": true,
+        "skillId": "sk_web_search",
+        "onError": "skip",
+        "config": {}
+      },
+      {
+        "id": "step_web_read",
+        "name": "原文深读提取正文",
+        "type": "skill_call",
+        "enabled": true,
+        "skillId": "sk_web_read",
+        "onError": "skip",
+        "config": {}
+      },
+      {
+        "id": "step_highlight",
+        "name": "关键词高亮",
+        "type": "skill_call",
+        "enabled": true,
+        "skillId": "sk_highlight",
+        "onError": "skip",
+        "config": {}
+      },
+      {
+        "id": "step_mcp_classify",
+        "name": "调用本地 MCP 工具分类",
+        "type": "mcp_tool",
+        "enabled": true,
+        "skillId": "sk_local_mcp",
+        "toolName": "classify_signal",
+        "onError": "skip",
+        "config": {}
+      },
+      {
+        "id": "step_llm_rewrite",
+        "name": "大模型综合改写与引文合并",
+        "type": "llm_rewrite",
+        "enabled": true,
+        "onError": "fallback",
+        "config": {}
+      }
+    ]
+  },
+  "bindings": {
+    "appIds": ["default"]
+  },
+  "runtimeHints": {
+    "recommendedRuntime": "local_docker",
+    "requiredEnvVars": [
+      "BAND_FEED_API_KEY",
+      "BAND_FEED_BASE_URL",
+      "LLM_PROVIDER",
+      "LLM_API_KEY",
+      "LLM_MODEL"
+    ],
+    "zeroTokenPassthrough": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  // 独立试打包：npm run dry-run:cf。实际使用前复制为 wrangler.jsonc，再配置绑定。
+  "$schema": "https://unpkg.com/wrangler@4.172.1/config-schema.json",
+  "name": "band-feed-agent",
+  // worker.mjs 还导出常量与库函数。workerd 只加载此构建步骤生成的默认处理器。
+  "main": "worker-entry.local.mjs",
+  "build": {
+    "command": "node -e \"require('node:fs').writeFileSync('worker-entry.local.mjs', 'export { default } from \\\"./worker.mjs\\\";\\n')\"",
+    "watch_dir": ["worker.mjs", "lib"]
+  },
+  "compatibility_date": "2026-12-01",
+
+  // 定时任务必须先绑定 AGENT_STATE 并配置信号源。就绪后取消下面一行的注释。
+  // "triggers": { "crons": ["*/15 * * * *"] },
+
+  // KV 保存成稿、游标和重试状态；未绑定时仅适合手动试用。
+  // 创建命令：npm run wrangler -- kv namespace create AGENT_STATE
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "AGENT_STATE",
+  //     "id": "<YOUR_KV_NAMESPACE_ID>"
+  //   }
+  // ],
+
+  // 同一账号可选 Service Binding。将 service 改为您的实际服务名。
+  // "services": [
+  //   {
+  //     "binding": "BAND_FEED",
+  //     "service": "band-feed"
+  //   }
+  // ],
+
+  // 可选：启用 Workers AI 时设置 LLM_PROVIDER=workers_ai 并填写相应的 LLM_MODEL。
+  // "ai": {
+  //   "binding": "AI"
+  // },
+
+  // 可选：Cloudflare Browser Rendering
+  // "browser": {
+  //   "binding": "BROWSER"
+  // },
+
+  "vars": {
+    "BAND_FEED_BASE_URL": "https://feed.api.band",
+    "BAND_FEED_APP_ID": "default",
+    "SIGNAL_LIMIT": "20",
+    "LLM_PROVIDER": "band_feed",
+    "LLM_MODEL": "text.fast"
+  }
+
+  // 凭据请通过固定版本的 CLI 注入，切勿明文写入本文件：
+  //   npm run wrangler -- secret put BAND_FEED_API_KEY
+  //   npm run wrangler -- secret put AGENT_TRIGGER_TOKEN
+  //   npm run wrangler -- secret put AGENT_CONFIG_JSON
+  // 可选：OUTPUT_WEBHOOK_URL、LLM_API_KEY、CF_ACCOUNT_ID、CF_BROWSER_API_TOKEN、
+  // TAVILY_API_KEY、BRAVE_SEARCH_API_KEY、JINA_API_KEY 同样通过 secret put 注入。
+}

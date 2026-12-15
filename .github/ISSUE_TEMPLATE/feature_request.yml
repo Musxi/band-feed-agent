@@ -1,0 +1,40 @@
+name: Feature Request
+description: Propose a general-purpose runtime, protocol, or developer-experience improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Band Feed Agent stays focused on **neutral, zero-dependency runtime capabilities and standard protocols**.
+        Site-specific scrapers or vertical business logic are out of scope (see `CONTRIBUTING.md`).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What runtime capability, protocol, or deployment workflow is missing or difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the desired API, config field, environment variable, or runtime behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: target_runtime
+    attributes:
+      label: Target Runtime(s)
+      multiple: true
+      options:
+        - Node.js (`agent-runner.mjs`)
+        - Cloudflare Workers (`worker.mjs`)
+        - Docker Compose
+        - GitHub Actions
+        - JSON Schema / Docs
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Optional workarounds or alternative designs you considered.
