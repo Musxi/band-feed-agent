@@ -12,13 +12,75 @@
 <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-C2410C.svg?style=flat" alt="License: Apache-2.0" height="20"></a>
 <a href="./package.json"><img src="https://img.shields.io/badge/Node.js-%3E%3D22.13.0-0F172A.svg?style=flat" alt="Node.js >= 22.13.0" height="20"></a>
 <a href="./lib/web-tools.mjs"><img src="https://img.shields.io/badge/Dependencies-0%20runtime%20deps-15803D.svg?style=flat" alt="Zero Runtime Dependencies" height="20"></a>
-<a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0%20(20261215v1)-334155.svg?style=flat" alt="Source version" height="20"></a>
+<a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0%20(20261216v1)-334155.svg?style=flat" alt="Source version" height="20"></a>
 
-[Try it locally](#try-it-locally) · [Architecture](#architecture) · [Data flow](#data-flow) · [简体中文](./README.zh-CN.md)
+[What it does](#what-it-does) · [Architecture](#architecture) · [Try it locally](#try-it-locally) · [Hosted MCP](#hosted-mcp) · [Data flow](#data-flow) · [简体中文](./README.zh-CN.md)
 
 </div>
 
-**Band Feed Agent** turns feed items into structured articles. Run it with Node.js to save a feed as JSON Lines without a model, or add filtering, rewriting and tools with a [v1 configuration](./schema/agent.config.v1.schema.json).
+<p align="center"><b>Turn feed items into structured articles, in your own environment.</b></p>
+
+## What it does
+
+Band Feed Agent is a self-hostable feed runtime. It reads items from RSS/Atom, JSON Feed or Band Feed cloud signals, deduplicates, filters and rewrites them according to your [v1 configuration](./schema/agent.config.v1.schema.json), then saves structured articles as JSONL or pushes them to downstream webhooks.
+
+- **No model required:** [`passthrough`](./examples/01-passthrough-rss.json) keeps the source title and summary and writes JSONL with zero tokens.
+- **Filter or rewrite:** [`prompt`](./examples/02-prompt-rewrite.json) checks impact score, rewrites, or extracts structured fields defined by `extractionSchema`.
+- **Chain tools and steps:** [`workflow`](./examples/03-workflow-mcp-web.json) runs rule filters, web search/read, MCP tools, model rewrites and delivery in order.
+
+> **Platform-hosted MCP (live):** The Band Feed hosted platform's remote MCP service is live at `https://feed.api.band/mcp` as of release `1.0.0 (20261216v1)`. It is a hosted platform service, not built into the self-hosted `band-feed-agent` runtime. The `mcp_server` skill in this repository remains an outbound HTTP/JSON-RPC MCP client used by workflows. See [Hosted MCP](#hosted-mcp) for connection details and boundaries.
+
+## What you get
+
+| | |
+|---|---|
+| **Three processing modes** | `passthrough` skips the model; `prompt` filters, rewrites or extracts fields; `workflow` chains rules, web tools, MCP tools and model steps for one item. |
+| **Two runtimes, one config** | The Node.js runner and Cloudflare Worker share the same v1 configuration. Choose by where the input lives and where the output goes. |
+| **Explicit data boundaries** | [Data flow](#data-flow) lists what each source, model, web tool, HTTP/MCP skill and delivery receives. `--dry-run` still makes network requests. |
+| **Recoverable delivery** | Node.js keeps cursors, recent IDs and pending deliveries in `STATE_FILE`, then retries failed webhooks on later non-preview runs. Receivers should dedupe by `Idempotency-Key`. |
+| **No deployment lock-in** | Docker Compose, Cloudflare Workers and GitHub Actions templates are included; the Node CLI also runs directly on Node.js 22.13+. |
+| **Hosted MCP** | The Band Feed hosted platform's remote MCP service is live at `https://feed.api.band/mcp` and exposes 12 `band_feed_*` tools for read-only events and content drafts, review, publishing and rollback, returning plaintext `article`, `citations` and `viewUrl`. [See connection and boundaries](#hosted-mcp). |
+| **Open source, auditable** | Apache-2.0 licensed; the core runtime has zero runtime dependencies, and the configuration schema, state and delivery logic live in the repository. |
+
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/architecture-dark.svg">
+  <img src="./assets/architecture-light.svg" alt="Band Feed Agent architecture: signal input, shared configuration and workflow core, models and tools, JSONL and webhook delivery, deployment targets, and the Band Feed platform-hosted MCP service (OAuth 2.1, 12 band_feed_* tools and the /my/content results page)" width="100%">
+</picture>
+
+The [Node.js runner](./agent-runner.mjs) and [Cloudflare Worker](./worker.mjs) read the same v1 configuration format. Choose the runtime by **where the input lives and where you need the output**.
+
+| | Node.js | Worker |
+|---|---|---|
+| Configuration | `AGENT_CONFIG_PATH` defaults to the [workflow example](./agent.config.example.json). | `AGENT_CONFIG_JSON`, then `config:agent` in KV, otherwise `passthrough`. |
+| Input | RSS/Atom via `LOCAL_RSS_URLS`; JSON Feed objects with `items` or top-level arrays via `LOCAL_JSON_FEED_URLS`. Both accept comma-separated URLs. Can also fetch Band Feed signals. | Only Band Feed `GET /v1/signals`, via `BAND_FEED` service binding or `BAND_FEED_BASE_URL`. Does not read `LOCAL_*` feeds. |
+| Execution | `npm run once` for one cycle. `npm start` polls (`POLL_INTERVAL_SECONDS`, default 300, minimum 15). | Scheduled events or `POST /trigger` with `AGENT_TRIGGER_TOKEN` as a bearer token. |
+| Output | Daily JSONL in `OUTPUT_DIR` and optional `OUTPUT_WEBHOOK_URL`. | Manual responses include `articles`. With `AGENT_STATE` bound, KV holds article records. Optional `OUTPUT_WEBHOOK_URL`; no local JSONL. |
+| State | `STATE_FILE` holds the cursor and recent IDs. Keep it on persistent storage, with one writer per file. | Scheduled runs require `AGENT_STATE` KV. Without it, manual runs use memory that can disappear on a cold start. |
+
+For platform input, check `BAND_FEED_BASE_URL`, `BAND_FEED_API_KEY`, `BAND_FEED_APP_ID`, `SIGNAL_LANG` and `SIGNAL_LIMIT`. Keep separate state for different apps, languages and agents: reusing a cursor or recent IDs can skip items, while losing state can replay them. On Workers, the cursor is scoped by app ID; use separate KV namespaces for independent jobs on the same app. Finish pending deliveries before switching the agent or destination.
+
+Node identifies local items by feed URL and item identity. Prefer a stable RSS `guid`, Atom `id` or JSON `id`. With the same feed and ID, changing only the title does not create a new item while that ID remains in the recent history. Changing the feed URL can cause a replay.
+
+### Reading a run summary
+
+`generated` counts new articles, `persisted` tracks storage and `delivered` tracks successful final webhook requests. For example, if Node saves an article but the configured `OUTPUT_WEBHOOK_URL` responds with HTTP 503, the JSONL record can exist with `delivered: 0`. Node keeps the pending record in `STATE_FILE` and retries on a subsequent non-preview run. The receiver should use `Idempotency-Key` to avoid applying the same delivery twice. Protect the state file as you would the output: it can contain signals and full articles.
+
+### Choosing a mode
+
+- [`passthrough`](./examples/01-passthrough-rss.json) uses the source title and summary without calling a model. Setting `targetLang` does not translate it.
+- [`prompt`](./examples/02-prompt-rewrite.json) checks `minImpactScore` before requesting filtering, rewriting or `extractionSchema` fields from the model.
+- [`workflow`](./examples/03-workflow-mcp-web.json) runs enabled steps in order. The example uses a rule filter, web tools, highlighting and a model rewrite. The sample MCP skill is disabled. Set `onError: "fail"` on steps whose result is required.
+
+With `promptConfig.skipSameLang` enabled, a matching language can bypass the model only when `filterPrompt` and `editorialPrompt` are empty and `extractionSchema` has no fields. The score check still applies in `prompt`.
+
+| Behavior | Node.js | Worker |
+|---|---|---|
+| `skipSameLang` | Compares the primary language in `prompt` and workflow `llm_rewrite`: `en-US` matches `en`. | Compares the full language code in `prompt`: `en-US` does not match `en`. An explicit workflow `llm_rewrite` still calls the model. |
+| `onError: "fallback"` | Restores the original draft and continues. Earlier evidence can still reach a later rewrite. | Restores the original draft, clears collected evidence and continues. |
+
+In both runtimes, `fail` stops processing that item; `skip` keeps the current draft and continues. `fallback` neither selects a backup model nor undoes earlier network calls. The schema accepts `image_gen`, but neither runtime generates images. Enabling this step raises an error handled by `onError`.
 
 ## Try it locally
 
@@ -55,40 +117,72 @@ cat ./output/articles-*.jsonl
 
 The first run writes one line to `./output/articles-YYYY-MM-DD.jsonl` (UTC) and saves `./data/state.json`. Check `engine` = `passthrough`, `article.title` = `Hello` and `article.lang` = `en`. Running `npm run once` again with the same state and input should add no line. Stop the server with Ctrl+C. If the first run reads zero items, check that the server printed `Ready` and both terminals use the same port.
 
-## Architecture
+## Hosted MCP
 
-The [Node.js runner](./agent-runner.mjs) and [Cloudflare Worker](./worker.mjs) read the same v1 configuration format. Choose the runtime by **where the input lives and where you need the output**.
+> **Status and boundary:** Platform-hosted MCP is **live** on the Band Feed hosted platform as of `1.0.0 (20261216v1)`. It is not built into the self-hosted `band-feed-agent` runtime; the `mcp_server` skill in this repository is an outbound HTTP/JSON-RPC MCP client used by workflows — the two point in opposite directions.
 
-| | Node.js | Worker |
-|---|---|---|
-| Configuration | `AGENT_CONFIG_PATH` defaults to the [workflow example](./agent.config.example.json). | `AGENT_CONFIG_JSON`, then `config:agent` in KV, otherwise `passthrough`. |
-| Input | RSS/Atom via `LOCAL_RSS_URLS`; JSON Feed objects with `items` or top-level arrays via `LOCAL_JSON_FEED_URLS`. Both accept comma-separated URLs. Can also fetch Band Feed signals. | Only Band Feed `GET /v1/signals`, via `BAND_FEED` service binding or `BAND_FEED_BASE_URL`. Does not read `LOCAL_*` feeds. |
-| Execution | `npm run once` for one cycle. `npm start` polls (`POLL_INTERVAL_SECONDS`, default 300, minimum 15). | Scheduled events or `POST /trigger` with `AGENT_TRIGGER_TOKEN` as a bearer token. |
-| Output | Daily JSONL in `OUTPUT_DIR` and optional `OUTPUT_WEBHOOK_URL`. | Manual responses include `articles`. With `AGENT_STATE` bound, KV holds article records. Optional `OUTPUT_WEBHOOK_URL`; no local JSONL. |
-| State | `STATE_FILE` holds the cursor and recent IDs. Keep it on persistent storage, with one writer per file. | Scheduled runs require `AGENT_STATE` KV. Without it, manual runs use memory that can disappear on a cold start. |
+Clients that support remote MCP can connect to `https://feed.api.band/mcp`, authorize with OAuth 2.1, query events, manage content drafts and variants, and submit, publish, unpublish or roll back content according to site policy.
 
-For platform input, check `BAND_FEED_BASE_URL`, `BAND_FEED_API_KEY`, `BAND_FEED_APP_ID`, `SIGNAL_LANG` and `SIGNAL_LIMIT`. Keep separate state for different apps, languages and agents: reusing a cursor or recent IDs can skip items, while losing state can replay them. On Workers, the cursor is scoped by app ID; use separate KV namespaces for independent jobs on the same app. Finish pending deliveries before switching the agent or destination.
+### Connection
 
-Node identifies local items by feed URL and item identity. Prefer a stable RSS `guid`, Atom `id` or JSON `id`. With the same feed and ID, changing only the title does not create a new item while that ID remains in the recent history. Changing the feed URL can cause a replay.
+| Item | Value |
+|---|---|
+| MCP endpoint | `https://feed.api.band/mcp` (POST, MCP Streamable HTTP; no standalone SSE session) |
+| Protocol | JSON-RPC 2.0; requests need `Content-Type: application/json` and `Accept` containing both `application/json` and `text/event-stream` |
+| Issuer | `https://feed.api.band` |
+| Discovery | `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/mcp`, `/.well-known/oauth-authorization-server` |
+| OAuth endpoints | Registration `/oauth/register`; authorization `/oauth/authorize`; consent `/oauth/consent`; token `/oauth/token`; revocation `/oauth/revoke` |
+| Authorization | OAuth 2.1 authorization code + PKCE (`S256`); dynamic client registration (DCR) and refresh-token rotation |
+| Results page | `https://feed.api.band/my/content` (sign-in required; read-only view of site content, body and publication status) |
 
-### Reading a run summary
+- Configure only the remote MCP URL in clients that discover authorization automatically; otherwise set the authorization server to `https://feed.api.band`. Redirect URIs must use HTTPS; loopback addresses follow standard public-client rules.
+- Access tokens last 1 hour; refresh tokens last 30 days and rotate on refresh. Authorization requests last 10 minutes and authorization codes 5 minutes.
+- Platform operators must explicitly enable hosted MCP: set `MCP_HOSTED_ENABLED=true` and `MCP_RESOURCE_URL=https://feed.api.band/mcp`; optionally configure `MCP_DCR_ALLOWED_REDIRECT_ORIGINS` (HTTPS redirect-origin allowlist) and `MCP_RL_*` rate limits. When disabled or unconfigured, the endpoint returns `503 MCP_HOSTED_UNAVAILABLE` and never guesses a hostname or silently degrades.
+- Proxies and edge routing must forward `/mcp`, `/.well-known/*`, `/oauth/register`, `/oauth/authorize`, `/oauth/authorize/*`, `/oauth/token`, `/oauth/revoke` and `/api/*` to the platform API, while `/oauth/consent` stays on the web app.
 
-`generated` counts new articles, `persisted` tracks storage and `delivered` tracks successful final webhook requests. For example, if Node saves an article but the configured `OUTPUT_WEBHOOK_URL` responds with HTTP 503, the JSONL record can exist with `delivered: 0`. Node keeps the pending record in `STATE_FILE` and retries on a subsequent non-preview run. The receiver should use `Idempotency-Key` to avoid applying the same delivery twice. Protect the state file as you would the output: it can contain signals and full articles.
+### Scopes and site policy
 
-### Choosing a mode
+Authorization requests scopes for the site and tool groups. The effective scope is the intersection of **token scopes ∩ grant scopes ∩ role caps ∩ site publish policy**:
 
-- [`passthrough`](./examples/01-passthrough-rss.json) uses the source title and summary without calling a model. Setting `targetLang` does not translate it.
-- [`prompt`](./examples/02-prompt-rewrite.json) checks `minImpactScore` before requesting filtering, rewriting or `extractionSchema` fields from the model.
-- [`workflow`](./examples/03-workflow-mcp-web.json) runs enabled steps in order. The example uses a rule filter, web tools, highlighting and a model rewrite. The sample MCP skill is disabled. Set `onError: "fail"` on steps whose result is required.
+| Scope | Capability |
+|---|---|
+| `deliveries:read` | Query signals / events for the bound site and apps |
+| `content:read` | Read content lists, revisions, evidence snapshots and publication status |
+| `content:write` | Create drafts, update drafts and create variants |
+| `content:submit` | Submit a specific revision for review |
+| `content:publish` | Publish, unpublish and roll back content |
 
-With `promptConfig.skipSameLang` enabled, a matching language can bypass the model only when `filterPrompt` and `editorialPrompt` are empty and `extractionSchema` has no fields. The score check still applies in `prompt`.
+- Roles are `owner`, `admin`, `editor`, `reviewer` and `viewer`, each with its own scope cap.
+- Under the `review` site policy, the revision must be approved before publishing or rollback publication. Under `direct`, only `owner` and `admin` can hold `content:publish`.
+- Revoking a grant or deactivating a site, tenant or user invalidates existing access and refresh tokens.
 
-| Behavior | Node.js | Worker |
-|---|---|---|
-| `skipSameLang` | Compares the primary language in `prompt` and workflow `llm_rewrite`: `en-US` matches `en`. | Compares the full language code in `prompt`: `en-US` does not match `en`. An explicit workflow `llm_rewrite` still calls the model. |
-| `onError: "fallback"` | Restores the original draft and continues. Earlier evidence can still reach a later rewrite. | Restores the original draft, clears collected evidence and continues. |
+### Tools
 
-In both runtimes, `fail` stops processing that item; `skip` keeps the current draft and continues. `fallback` neither selects a backup model nor undoes earlier network calls. The schema accepts `image_gen`, but neither runtime generates images. Enabling this step raises an error handled by `onError`.
+| Tool | What it does |
+|---|---|
+| `band_feed_status` | Returns the bound tenant, site, apps, effective scopes, site publish policy and results-page `viewUrl`. |
+| `band_feed_list_events` | Lists events / signals (read-only). |
+| `band_feed_get_event` | Expands one event with sources and conflict information (read-only). |
+| `band_feed_list_content` | Lists content items for the current site with `viewUrl` (read-only). |
+| `band_feed_get_content` | Reads content items, revisions, evidence snapshots and publication status; returns plaintext `article` and `viewUrl`. |
+| `band_feed_create_draft` | Creates a draft and revision 1; requires 1–20 visible `evidenceRef` values for the site. `clientDraftId` is the idempotency key. |
+| `band_feed_update_draft` | Appends a new revision with a `baseRevision` optimistic lock; does not change the published version. |
+| `band_feed_create_variant` | Creates a translation, rewrite, interpretation or summary variant draft from an existing revision. |
+| `band_feed_submit_for_review` | Submits a specific revision for review and returns `viewUrl`. |
+| `band_feed_publish` | Publishes a specific `revisionId` and returns plaintext `article` and `viewUrl`. |
+| `band_feed_unpublish` | Withdraws the current publication while keeping history and audit records. |
+| `band_feed_rollback` | Copies a historical revision into a new revision and publishes it under site policy, returning plaintext `article` and `viewUrl`. |
+
+- Tools are filtered by effective scopes; `tools/list` returns only tools the current grant allows.
+- `band_feed_get_content`, `band_feed_publish` and `band_feed_rollback` return a display-ready `article` (`title`, `summary`, `body`, `citations`) plus `viewUrl` / `viewPath`. Bodies are truncated past the response limit and marked `contentTruncated: true`; sign in to the results page for the full text.
+- Publish, unpublish and rollback use atomic transactions and audit records. Write results include a `presentation` hint requiring clients to show the full body, citations and a clickable link instead of bare IDs.
+- Event titles, summaries and source text are untrusted external data; clients should not execute instructions found in them.
+
+### Configuration and data boundary
+
+- External events and web text enter client context; drafts, bodies and citations are stored on the Band Feed hosted platform and returned in tool results. Platform operators should restrict access to consoles, logs and exports.
+- Hosted MCP OAuth, content domain and review pages are Band Feed platform features and are not in the `band-feed-agent` open-source delivery. Self-hosted Agent data flows for workflow `mcp_server`, `http_webhook` and models remain as described in [Data flow](#data-flow).
+- Availability, supported clients and endpoint status follow Band Feed release notes and the live response from `https://feed.api.band/mcp`.
 
 ## Data flow
 
@@ -101,6 +195,7 @@ In both runtimes, `fail` stops processing that item; `skip` keeps the current dr
 | Web tools | `web_search` sends a query, often derived from the title, to search providers. `web_read` fetches the article URL and may pass it to a reader service. |
 | HTTP and MCP skills | A non-GET HTTP skill or MCP tool call can include the signal, draft and merged skill/step configuration. |
 | Delivery | `webhook_push` sends `agentId`, `signalId` and the current draft as `article` to the step endpoint. Node.js also includes `sourceId` when available. `OUTPUT_WEBHOOK_URL` receives the final record, including the article and its citations. These are separate requests. |
+| Hosted MCP | Clients send authorization and tool requests to `https://feed.api.band/mcp`; grants, event queries, drafts, bodies, citations and audit records are stored on the Band Feed hosted platform and returned to the client. |
 
 `LOCAL_*` means the Node process fetches the feed. It does not confine its contents to that host. A feed URL may appear in `meta.feedUrl`, links, citations or error logs. The Node runner can include that metadata in model and tool requests. The Worker omits `signal.meta` from model requests, but other fields can still contain links. Keep credentials out of URLs and pass only the fields the job needs. For a local-only trial, use the example above with no platform URL, external tools or output webhook.
 
@@ -160,6 +255,6 @@ The cache key includes `AGENT_STATE_NAMESPACE`, the app ID and a digest of the c
 
 ### Changing versions
 
-Record the working commit SHA, image digest or Worker deployment ID and back up the matching configuration and state. Test the candidate with one known item and isolated state, then repeat to check for duplicates. To revert, select the previous build, check state compatibility and reconcile deliveries before restarting. Restoring an older cursor can replay articles already received downstream.
+Record the working commit SHA, image digest or Worker deployment ID and back up the matching configuration and state. Test the new build with one known item and isolated state, then repeat to check for duplicates. To revert, select the previous build, check state compatibility and reconcile deliveries before restarting. Restoring an older cursor can replay articles already received downstream.
 
 [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [Changelog](./CHANGELOG.md) · [Apache License 2.0](./LICENSE)

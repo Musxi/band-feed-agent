@@ -1,156 +1,146 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-label="Band Feed Agent System Architecture (light)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 614" width="960" height="614" role="img" aria-label="Band Feed Agent architecture: signal input, shared config core, models and tools, delivery and ops, multiple runtimes, and the Band Feed platform-hosted MCP service (OAuth 2.1, 12 band_feed_* tools and /my/content results page)（浅色）">
   <defs>
-    <marker id="arrow-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <marker id="arrow-en-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94A3B8"/>
     </marker>
-    <marker id="arrow-brand-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <marker id="arrow-brand-en-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#C2410C"/>
     </marker>
-    <clipPath id="arch-outer-light">
-      <rect x="1" y="1" width="958" height="450" rx="8"/>
+    <clipPath id="arch-outer-en-light">
+      <rect x="1" y="1" width="958" height="612" rx="8"/>
     </clipPath>
   </defs>
-
-  <!-- Outer Precision Modular L2 Container (rx=8) + L3 PanelHeader Strip -->
-  <g clip-path="url(#arch-outer-light)">
-    <rect x="1" y="1" width="958" height="450" rx="8" fill="#FFFFFF"/>
+  <g clip-path="url(#arch-outer-en-light)">
+    <rect x="1" y="1" width="958" height="612" rx="8" fill="#FFFFFF"/>
     <rect x="1" y="1" width="958" height="46" fill="#F8FAFC"/>
   </g>
-  <rect x="1" y="1" width="958" height="450" rx="8" fill="none" stroke="#E2E7F0" stroke-width="1.5"/>
+  <rect x="1" y="1" width="958" height="612" rx="8" fill="none" stroke="#E2E7F0" stroke-width="1.5"/>
   <line x1="1" y1="47" x2="959" y2="47" stroke="#E2E7F0" stroke-width="1"/>
-
-  <!-- Top L3 PanelHeader with Canonical symbol-small Mark -->
   <g transform="translate(18, 13) scale(0.086)">
     <path fill="#FFFFFF" d="M58 56 H198 A30 30 0 0 1 228 86 V198 A30 30 0 0 1 198 228 H58 A30 30 0 0 1 28 198 V86 A30 30 0 0 1 58 56 Z"/>
     <path fill="#C2410C" fill-rule="evenodd" d="M58 24 H198 A34 34 0 0 1 232 58 V198 A34 34 0 0 1 198 232 H58 A34 34 0 0 1 24 198 V58 A34 34 0 0 1 58 24 Z M36 94 L110.61 74.01 Q128 69.35 145.39 74.01 L220 94 V198 A22 22 0 0 1 198 220 H58 A22 22 0 0 1 36 198 Z"/>
     <path fill="#C2410C" d="M95 177 A11 11 0 1 1 95 199 A11 11 0 1 1 95 177 Z M95 162 A9 9 0 0 1 95 144 A44 44 0 0 1 139 188 A9 9 0 0 1 121 188 A26 26 0 0 0 95 162 Z M95 129 A9 9 0 0 1 95 111 A77 77 0 0 1 172 188 A9 9 0 0 1 154 188 A59 59 0 0 0 95 129 Z"/>
   </g>
-  <text x="48" y="29" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Band Feed Agent · Isomorphic Runtime Architecture</text>
-  <rect x="708" y="13" width="234" height="22" rx="4" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
-  <text x="825" y="28" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#C2410C">schemaVersion: 1 · Zero Deps</text>
-
-  <!-- Column 1: INGESTION (x=14..204, width=190) -->
+  <text x="48" y="29" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">Band Feed Agent · Shared config, multi-runtime architecture</text>
+  <rect x="700" y="13" width="242" height="22" rx="4" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
+  <text x="821" y="28" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11.5" font-weight="600" fill="#C2410C">schemaVersion: 1 · Zero core deps</text>
+  <!-- Column 1: signal input -->
   <g transform="translate(14, 63)">
     <rect width="190" height="312" rx="8" fill="#F8FAFC" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="14" y="24" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#5B677A">01 · INGESTION</text>
-
-    <rect x="12" y="42" width="166" height="78" rx="6" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.2"/>
-    <text x="22" y="64" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#C2410C">Band Feed Cloud</text>
-    <text x="22" y="84" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">GET /v1/signals</text>
-    <text x="22" y="103" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">Clustered · Conflict-tagged</text>
-
+    <text x="14" y="24" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11.5" font-weight="700" fill="#5B677A">01 · SIGNAL INPUT</text>
+    <rect x="12" y="42" width="166" height="78" rx="6" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1"/>
+<text x="22" y="64" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#C2410C">Band Feed Cloud</text>
+<text x="22" y="84" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10.8" font-weight="400" fill="#475569">GET /v1/signals</text>
+<text x="22" y="103" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">Clustered · conflict-tagged</text>
     <rect x="12" y="132" width="166" height="78" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="154" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Private RSS / Atom</text>
-    <text x="22" y="174" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">LOCAL_RSS_URLS</text>
-    <text x="22" y="193" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">Local / Intranet Only</text>
-
+<text x="22" y="154" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">Private RSS / Atom</text>
+<text x="22" y="174" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10.8" font-weight="400" fill="#475569">LOCAL_RSS_URLS</text>
+<text x="22" y="193" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">Local / intranet feeds only</text>
     <rect x="12" y="222" width="166" height="78" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="244" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">JSON Feed / Arrays</text>
-    <text x="22" y="264" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">LOCAL_JSON_FEED_URLS</text>
-    <text x="22" y="283" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">JSON Feed v1.1 / Array</text>
+<text x="22" y="244" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">JSON Feed / arrays</text>
+<text x="22" y="264" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10.8" font-weight="400" fill="#475569">LOCAL_JSON_FEED_URLS</text>
+<text x="22" y="283" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">JSON Feed v1.1 / array</text>
   </g>
-
-  <!-- Arrow Col 1 -> Col 2 -->
-  <line x1="204" y1="219" x2="218" y2="219" stroke="#C2410C" stroke-width="1.8" marker-end="url(#arrow-brand-light)"/>
-
-  <!-- Column 2: ISOMORPHIC CORE (x=220..484, width=264) -->
+  <line x1="204" y1="219" x2="218" y2="219" stroke="#C2410C" stroke-width="1.8" marker-end="url(#arrow-brand-en-light)"/>
+  <!-- Column 2: shared configuration core -->
   <g transform="translate(220, 63)">
     <rect width="264" height="312" rx="8" fill="#FFF7ED" stroke="#C2410C" stroke-width="1.5"/>
-    <text x="14" y="24" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#C2410C">02 · ISOMORPHIC CORE</text>
-    <text x="14" y="41" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#5B677A">agent.config.json</text>
-
+    <text x="14" y="24" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11.5" font-weight="700" fill="#C2410C">02 · SHARED CONFIG CORE</text>
+    <text x="14" y="41" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="400" fill="#5B677A">agent.config.json</text>
     <rect x="12" y="51" width="90" height="24" rx="4" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
-    <text x="57" y="67" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#047857">passthrough</text>
-
+    <text x="57" y="67" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="600" fill="#047857">passthrough</text>
     <rect x="108" y="51" width="64" height="24" rx="4" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1"/>
-    <text x="140" y="67" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#0F172A">prompt</text>
-
+    <text x="140" y="67" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="600" fill="#0F172A">prompt</text>
     <rect x="178" y="51" width="74" height="24" rx="4" fill="#C2410C" stroke="#C2410C" stroke-width="1"/>
-    <text x="215" y="67" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">workflow</text>
-
+    <text x="215" y="67" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="700" fill="#FFFFFF">workflow</text>
     <rect x="12" y="85" width="240" height="38" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="108" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#0F172A">1. Cursor &amp; Dedup</text>
-    <text x="242" y="108" text-anchor="end" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">state / KV</text>
-
+    <text x="22" y="108" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="600" fill="#0F172A">1. Cursor &amp; dedup</text>
+    <text x="242" y="108" text-anchor="end" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">state / KV</text>
     <rect x="12" y="131" width="240" height="38" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="154" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#0F172A">2. rule_filter</text>
-    <text x="242" y="154" text-anchor="end" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">Score · Keywords</text>
-
+    <text x="22" y="154" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="600" fill="#0F172A">2. rule_filter</text>
+    <text x="242" y="154" text-anchor="end" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">score · keywords</text>
     <rect x="12" y="177" width="240" height="38" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="200" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#0F172A">3. skill / mcp_tool</text>
-    <text x="242" y="200" text-anchor="end" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">JSON-RPC 2.0</text>
-
+    <text x="22" y="200" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="600" fill="#0F172A">3. skill / mcp_tool</text>
+    <text x="242" y="200" text-anchor="end" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">JSON-RPC 2.0</text>
     <rect x="12" y="223" width="240" height="38" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="246" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#0F172A">4. llm_rewrite</text>
-    <text x="242" y="246" text-anchor="end" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">Sandwich + Schema</text>
-
+    <text x="22" y="246" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="600" fill="#0F172A">4. llm_rewrite</text>
+    <text x="242" y="246" text-anchor="end" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">guard + schema</text>
     <rect x="12" y="271" width="240" height="29" rx="4" fill="#F1F5F9"/>
-    <text x="132" y="290" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">onError: fail | skip | fallback</text>
+    <text x="132" y="290" text-anchor="middle" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11" font-weight="400" fill="#475569">onError: fail | skip | fallback</text>
   </g>
-
-  <!-- Bidirectional Arrows Col 2 <-> Col 3 -->
-  <line x1="486" y1="144" x2="506" y2="144" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arrow-light)" marker-end="url(#arrow-light)"/>
-  <line x1="486" y1="240" x2="506" y2="240" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arrow-light)" marker-end="url(#arrow-light)"/>
-  <line x1="486" y1="330" x2="506" y2="330" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arrow-light)" marker-end="url(#arrow-light)"/>
-
-  <!-- Column 3: COMPUTE & TOOLS (x=508..748, width=240) -->
+  <line x1="486" y1="144" x2="506" y2="144" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arrow-en-light)" marker-end="url(#arrow-en-light)"/>
+  <line x1="486" y1="240" x2="506" y2="240" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arrow-en-light)" marker-end="url(#arrow-en-light)"/>
+  <line x1="486" y1="330" x2="506" y2="330" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arrow-en-light)" marker-end="url(#arrow-en-light)"/>
+  <!-- Column 3: models and tools -->
   <g transform="translate(508, 63)">
     <rect width="240" height="312" rx="8" fill="#F8FAFC" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="14" y="24" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#5B677A">03 · COMPUTE &amp; TOOLS</text>
-
+    <text x="14" y="24" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11.5" font-weight="700" fill="#5B677A">03 · MODELS &amp; TOOLS</text>
     <rect x="12" y="42" width="216" height="78" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="63" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">BYO Model Providers</text>
-    <text x="22" y="83" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#475569">Ollama (Local) · DeepSeek</text>
-    <text x="22" y="102" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">OpenAI · Workers AI · Gateway</text>
-
+    <text x="22" y="63" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">BYO model providers</text>
+    <text x="22" y="83" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#475569">Ollama (local) · DeepSeek</text>
+    <text x="22" y="102" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="10.8" font-weight="400" fill="#5B677A">OpenAI · Workers AI · Gateway</text>
     <rect x="12" y="132" width="216" height="90" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="153" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Web Tools (52 KB)</text>
-    <text x="22" y="173" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#C2410C">search: Bing/SearXNG/Tavily</text>
-    <text x="22" y="191" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">read: L1/Jina/CF/Firecrawl</text>
-    <text x="22" y="209" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">Hop-by-hop SSRF Guard</text>
-
+    <text x="22" y="153" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Web tools (52 KB)</text>
+    <text x="22" y="173" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10.6" font-weight="400" fill="#C2410C">search: Bing/SearXNG/Tavily</text>
+    <text x="22" y="191" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10.6" font-weight="400" fill="#475569">read: L1/Jina/CF/Firecrawl</text>
+    <text x="22" y="209" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">Hop-by-hop SSRF guard</text>
     <rect x="12" y="234" width="216" height="66" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="254" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">MCP &amp; Sidecars</text>
-    <text x="22" y="273" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#475569">Local HTTP · Private MCP</text>
-    <text x="22" y="290" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">Optional Playwright Profile</text>
+    <text x="22" y="254" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">MCP &amp; sidecars</text>
+    <text x="22" y="273" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#475569">Local HTTP · private MCP</text>
+    <text x="22" y="290" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">Optional Playwright reader</text>
   </g>
-
-  <!-- Arrow Col 3 -> Col 4 -->
-  <line x1="748" y1="219" x2="762" y2="219" stroke="#C2410C" stroke-width="1.8" marker-end="url(#arrow-brand-light)"/>
-
-  <!-- Column 4: DELIVERY & OPS (x=764..946, width=182) -->
+  <line x1="748" y1="219" x2="762" y2="219" stroke="#C2410C" stroke-width="1.8" marker-end="url(#arrow-brand-en-light)"/>
+  <!-- Column 4: delivery and ops -->
   <g transform="translate(764, 63)">
     <rect width="182" height="312" rx="8" fill="#F8FAFC" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="14" y="24" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#5B677A">04 · DELIVERY</text>
-
+    <text x="14" y="24" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11.5" font-weight="700" fill="#5B677A">04 · DELIVERY &amp; OPS</text>
     <rect x="12" y="42" width="158" height="78" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="64" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">JSONL Archive</text>
-    <text x="22" y="84" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">articles-YYYY-MM-DD</text>
-    <text x="22" y="103" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">Structured + Citations</text>
-
+    <text x="22" y="64" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">JSONL archive</text>
+    <text x="22" y="84" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10.8" font-weight="400" fill="#475569">articles-YYYY-MM-DD</text>
+    <text x="22" y="103" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">Structured + citations</text>
     <rect x="12" y="132" width="158" height="78" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="22" y="154" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Webhook Push</text>
-    <text x="22" y="174" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">OUTPUT_WEBHOOK_URL</text>
-    <text x="22" y="193" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">CMS · Bot · Downstream</text>
-
+    <text x="22" y="154" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#0F172A">Webhook push</text>
+    <text x="22" y="174" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10.8" font-weight="400" fill="#475569">OUTPUT_WEBHOOK_URL</text>
+    <text x="22" y="193" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="400" fill="#5B677A">CMS · bot · downstream</text>
     <rect x="12" y="222" width="158" height="78" rx="6" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
-    <text x="22" y="244" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#047857">Ops &amp; Version Checks</text>
-    <text x="22" y="264" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#475569">/healthz · /version</text>
-    <text x="22" y="283" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" fill="#5B677A">Record commit / redeploy to restore</text>
+    <text x="22" y="244" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.5" font-weight="700" fill="#047857">Ops &amp; version checks</text>
+    <text x="22" y="264" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10.8" font-weight="400" fill="#475569">/healthz · /version</text>
+    <text x="22" y="283" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.1" font-weight="400" fill="#5B677A">Record commit · restore</text>
   </g>
-
-  <!-- Bottom Runtime Targets Bar (y=390..436) -->
+  <!-- Runtime targets -->
   <g transform="translate(14, 390)">
     <rect width="932" height="46" rx="8" fill="#F8FAFC" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="18" y="27" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#5B677A">DEPLOY ANYWHERE</text>
-
-    <rect x="146" y="10" width="242" height="26" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="267" y="27" text-anchor="middle" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Docker Compose · Node 22 Alpine</text>
-
-    <rect x="402" y="10" width="268" height="26" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="536" y="27" text-anchor="middle" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Cloudflare Workers · KV + Binding</text>
-
-    <rect x="684" y="10" width="234" height="26" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
-    <text x="801" y="27" text-anchor="middle" font-family="&quot;Plus Jakarta Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">GitHub Actions · Zero-Server Cron</text>
+    <text x="18" y="27" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11.5" font-weight="700" fill="#5B677A">DEPLOY ANYWHERE</text>
+    <rect x="122" y="10" width="254" height="26" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
+    <text x="249" y="27" text-anchor="middle" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Docker Compose · Node 22 Alpine</text>
+    <rect x="390" y="10" width="272" height="26" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
+    <text x="526" y="27" text-anchor="middle" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">Cloudflare Workers · KV + Binding</text>
+    <rect x="676" y="10" width="242" height="26" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
+    <text x="797" y="27" text-anchor="middle" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.5" font-weight="600" fill="#0F172A">GitHub Actions · Scheduled CLI</text>
+  </g>
+  <!-- Platform-hosted MCP (live) -->
+  <g transform="translate(14, 448)">
+    <rect width="932" height="152" rx="8" fill="#FFFBF5" stroke="#FDBA74" stroke-width="1.2"/>
+    <text x="14" y="22" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="11.5" font-weight="700" fill="#C2410C">05 · PLATFORM-HOSTED MCP (LIVE)</text>
+    <rect x="650" y="8" width="268" height="22" rx="4" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
+    <text x="784" y="23" text-anchor="middle" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="10.8" font-weight="600" fill="#C2410C">Live · 1.0.0 (20261216v1)</text>
+    <rect x="15" y="38" width="180" height="78" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
+    <text x="27" y="60" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="12.2" font-weight="600" fill="#0F172A">Remote MCP client</text>
+    <text x="27" y="80" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" font-weight="400" fill="#475569">OAuth 2.1 · consent page</text>
+    <text x="27" y="98" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="10.8" font-weight="400" fill="#5B677A">PKCE S256 · DCR</text>
+    <rect x="229" y="38" width="225" height="78" rx="6" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
+    <text x="241" y="60" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="12.2" font-weight="700" fill="#C2410C">feed.api.band/mcp</text>
+    <text x="241" y="80" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11" font-weight="400" fill="#475569">12 band_feed_* tools</text>
+    <text x="241" y="98" font-family="&quot;JetBrains Mono&quot;, ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, monospace" font-size="10" font-weight="400" fill="#5B677A">Streamable HTTP · hosted API</text>
+    <rect x="488" y="38" width="429" height="36" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
+    <text x="500" y="53" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.6" font-weight="600" fill="#0F172A">Queries &amp; content ops filtered by effective scope</text>
+    <text x="500" y="68" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="10.2" font-weight="400" fill="#5B677A">Events / content · drafts · review / publish / rollback</text>
+    <rect x="488" y="80" width="429" height="36" rx="6" fill="#FFFFFF" stroke="#E2E7F0" stroke-width="1"/>
+    <text x="500" y="95" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="11.6" font-weight="600" fill="#0F172A">Plaintext results · read-only /my/content page</text>
+    <text x="500" y="110" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="10.2" font-weight="400" fill="#5B677A">article (title / summary / body / citations) + viewUrl</text>
+    <line x1="200" y1="77" x2="224" y2="77" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arrow-en-light)" marker-end="url(#arrow-en-light)"/>
+    <line x1="458" y1="56" x2="484" y2="56" stroke="#94A3B8" stroke-width="1.5" marker-start="url(#arrow-en-light)" marker-end="url(#arrow-en-light)"/>
+    <line x1="458" y1="98" x2="484" y2="98" stroke="#C2410C" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arrow-brand-en-light)"/>
+    <text x="15" y="137" font-family="&quot;Plus Jakarta Sans&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif" font-size="10.8" font-weight="400" fill="#475569">Hosted service, live with 1.0.0 (20261216v1); not built into the self-hosted Agent (workflow mcp_server calls outbound tools).</text>
   </g>
 </svg>
