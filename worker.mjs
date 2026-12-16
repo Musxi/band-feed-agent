@@ -12,8 +12,8 @@
 import { executeWebRead, executeWebSearch } from "./lib/web-tools.mjs";
 
 export const AGENT_VERSION = "1.0.0";
-export const AGENT_BUILD_VERSION = "20261216v2";
-export const AGENT_DISPLAY_VERSION = "1.0.0 (20261216v2)";
+export const AGENT_BUILD_VERSION = "20261217v1";
+export const AGENT_DISPLAY_VERSION = "1.0.0 (20261217v1)";
 
 const INTERNAL_BINDING_ORIGIN = "https://band-feed.internal";
 const MAX_SEEN_IDS = 500;

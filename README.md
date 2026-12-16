@@ -12,7 +12,7 @@
 <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-C2410C.svg?style=flat" alt="License: Apache-2.0" height="20"></a>
 <a href="./package.json"><img src="https://img.shields.io/badge/Node.js-%3E%3D22.13.0-0F172A.svg?style=flat" alt="Node.js >= 22.13.0" height="20"></a>
 <a href="./lib/web-tools.mjs"><img src="https://img.shields.io/badge/Dependencies-0%20runtime%20deps-15803D.svg?style=flat" alt="Zero Runtime Dependencies" height="20"></a>
-<a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0%20(20261216v2)-334155.svg?style=flat" alt="Source version" height="20"></a>
+<a href="./CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.0.0%20(20261217v1)-334155.svg?style=flat" alt="Source version" height="20"></a>
 
 [What it does](#what-it-does) · [Architecture](#architecture) · [Try it locally](#try-it-locally) · [Hosted MCP](#hosted-mcp) · [Data flow](#data-flow) · [简体中文](./README.zh-CN.md)
 
